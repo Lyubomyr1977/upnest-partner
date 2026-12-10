@@ -16,10 +16,10 @@ const { users, leads, leadStatusHistory, vehicles, vehicleImages, knowledgeBase,
 
 /* ── Auth ───────────────────────────────────────────── */
 
-export async function login(_: { error?: string } | undefined, form: FormData): Promise<{ error?: string }> {
+export async function login(_: { error?: string; email?: string } | undefined, form: FormData): Promise<{ error?: string; email?: string }> {
   const h = await headers();
   const ip = (h.get("x-forwarded-for") || "").split(",")[0].trim() || h.get("x-real-ip") || "local";
-  if (!(await rateLimit(`login:${hashIp(ip)}`, 8, 900))) return { error: "Забагато спроб. Спробуйте через 15 хвилин." };
+  if (!(await rateLimit(`login:${hashIp(ip)}`, 8, 900))) return { error: "Забагато спроб. Спробуйте через 15 хвилин.", email: String(form.get("email") || "") };
 
   const email = String(form.get("email") || "").trim().toLowerCase();
   const password = String(form.get("password") || "");
@@ -27,7 +27,7 @@ export async function login(_: { error?: string } | undefined, form: FormData): 
   const ok = await verifyPassword(password, u?.passwordHash ?? "scrypt$00$00");
   if (!u || !u.active || !ok) {
     await audit(null, "login_failed", "user", u?.id, { email });
-    return { error: "Невірний email або пароль." };
+    return { error: "Невірний email або пароль.", email };
   }
   await setSession(u.id);
   await audit(u.id, "login", "user", u.id);

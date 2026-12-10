@@ -8,7 +8,7 @@
 @media (min-width: 960px) { .adm-side nav { flex-direction: column; gap: 2px; } .adm-side { position: sticky; top: 0; height: 100vh; } }
 .adm-side nav a { color: #d6d9de; text-decoration: none; padding: 6px 8px; border-radius: 8px; }
 .adm-side nav a:hover { background: #262a31; color: #fff; }
-.adm-logo { font-weight: 800; letter-spacing: .04em; color: #fff; text-decoration: none; font-size: 16px; }
+.adm .adm-logo { font-weight: 800; letter-spacing: .04em; color: #fff; text-decoration: none; font-size: 16px; }
 .adm-logo span { color: #f5c542; font-weight: 600; }
 .adm-user { margin-top: auto; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .adm-user small { color: #9aa0a8; }
@@ -82,5 +82,5 @@ a.adm-stat:hover { border-color: #b9bec7; }
 .adm-danger { border-color: #fecdca; }
 .adm-login { min-height: 100vh; display: grid; place-items: center; background: #17191d; padding: 16px; }
 .adm-card { background: #fff; border-radius: 16px; padding: 28px; width: min(380px, 100%); }
-.adm-card .adm-logo { color: #17191d; margin: 0 0 18px; }
+.adm .adm-card .adm-logo { color: #17191d; margin: 0 0 18px; }
 .adm-card .adm-form { max-width: none; }

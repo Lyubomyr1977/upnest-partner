@@ -100,7 +100,6 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .main-nav a:hover, .main-nav a.is-active { color: var(--white); background: rgba(255, 255, 255, 0.06); }
 .main-nav a.is-active { box-shadow: inset 0 -2px 0 var(--yellow); }
 .header-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.main-nav + .header-tools { margin-left: 8px; }
 .lang { display: none; gap: 2px; }
 .lang a { text-decoration: none; font-size: 0.8rem; font-weight: 700; padding: 8px 7px; color: var(--grey); border-radius: 6px; }
 .lang a:hover { color: var(--white); }
@@ -122,6 +121,7 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 @media (min-width: 720px) { .lang { display: flex; } .header-cta { display: inline-flex; } }
 @media (min-width: 1180px) {
   .main-nav { display: flex; }
+  .main-nav + .header-tools { margin-left: 8px; }
   .burger, .mobile-menu { display: none !important; }
 }
 

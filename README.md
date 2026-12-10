@@ -22,7 +22,7 @@ ADMIN_PASSWORD=... npm run db:seed  # cities, first admin, starter AI knowledge 
 npm run dev                       # http://localhost:3000 -> /pl
 ```
 
-Checks: `npm run typecheck`, `npm test`, `npm run build`.
+Checks: `npm run typecheck`, `npm test` (Vitest), `npm run build`.
 
 ## Environments
 
@@ -79,6 +79,40 @@ Answers: `201 {ok, leadNumber}`, `422 {errors}`, `429` rate limit, `403` foreign
 4. Set `GOOGLE_SHEETS_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`.
 
 PostgreSQL stays the main store; the sheet is a copy for managers. Rows are deduplicated by lead number.
+
+## AI assistant (spec §7)
+
+A chat widget on every page (`components/AssistantWidget.tsx`) calls `POST /api/ai/chat`
+(`{sessionId, lang, text}`, 30 messages per 10 minutes per IP).
+The server (`lib/ai/assistant.ts`) uses the Anthropic API with the active `knowledge_base` entries of the visitor's language
+as its only source. It never quotes prices, earnings, car availability or legal requirements.
+
+It has two tools: `offer_application` opens the request form inside the chat, where the visitor types their own phone
+and gives consent (the AI never collects personal data itself; the lead gets `source = ai` and is linked to the conversation);
+`request_manager` marks the conversation for a manager, flags an unanswered question and sends a Telegram alert.
+Conversations and messages are stored in `conversations` / `messages`.
+
+Set `ANTHROPIC_API_KEY` (and optionally `AI_MODEL`, default `claude-opus-5-5`). `AI_ENABLED=0` switches the assistant off:
+the widget then offers the request form instead.
+
+## Admin panel (spec §11)
+
+`/admin` (not indexed). Sign-in with email and password (scrypt hashes, an HMAC-signed httpOnly cookie for 12 hours,
+8 attempts per 15 minutes). Needs `ADMIN_SESSION_SECRET` of 32+ characters. The first admin comes from `npm run db:seed`.
+
+| Section | Manager | Admin |
+|---|---|---|
+| Dashboard: leads per day/week, funnel, sources, sync errors, AI handoffs | ✓ | ✓ |
+| Leads: search, filters, status, assignee, notes with history, CSV export | ✓ | ✓ |
+| AI conversations, unanswered questions | ✓ | ✓ |
+| Sync errors with a retry button | ✓ | ✓ |
+| Vehicles: add, edit, photos, hide | | ✓ |
+| AI knowledge base per language, versions | | ✓ |
+| RODO: erase a lead's personal data | | ✓ |
+| Audit log of every admin action | | ✓ |
+
+Erasing a lead wipes name, phone, email, comment and the AI conversation in the database. Rows already copied
+to Google Sheets must be removed there by hand.
 
 ## Content that waits for the client
 
