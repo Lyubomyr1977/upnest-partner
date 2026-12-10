@@ -11,10 +11,10 @@ export type LeadKind = "recruit" | "rental" | "partner";
 const langLabel = { pl: "Polski", uk: "Українська", ru: "Русский", en: "English" } as const;
 
 export function LeadForm({
-  locale, t, kind = "recruit", cities, models = [], model, vehicleStatus, id,
+  locale, t, kind = "recruit", cities, models = [], model, vehicleStatus, id, chatSession,
 }: {
   locale: Locale; t: Dict; kind?: LeadKind; cities: string[];
-  models?: string[]; model?: string; vehicleStatus?: (typeof VEHICLE_STATUSES)[number]; id?: string;
+  models?: string[]; model?: string; vehicleStatus?: (typeof VEHICLE_STATUSES)[number]; id?: string; chatSession?: string;
 }) {
   const f = t.form;
   const uid = useId();
@@ -48,7 +48,7 @@ export function LeadForm({
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, type: kind, locale, pagePath: location.pathname, ...readAttribution() }),
+        body: JSON.stringify({ ...data, type: kind, locale, pagePath: location.pathname, ...readAttribution(), ...(chatSession ? { chatSession } : {}) }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 422 && json.errors) {

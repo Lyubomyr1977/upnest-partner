@@ -24,6 +24,7 @@ const tracking = {
   referrer: opt(300),
   pagePath: opt(300),
   website: opt(200), // honeypot, must stay empty
+  chatSession: opt(64), // set when the form was opened from the AI assistant
 };
 
 const base = {

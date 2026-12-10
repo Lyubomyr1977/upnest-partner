@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MobileBar } from "@/components/MobileBar";
+import { AssistantWidget } from "@/components/AssistantWidget";
 import { Tracking } from "@/components/Tracking";
 import { getDict, isLocale, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -35,6 +36,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <main id="main">{children}</main>
         <Footer locale={locale} t={t} />
         <MobileBar locale={locale} t={t} />
+        <AssistantWidget locale={locale} t={t} cities={[...site.cities]} />
         <Tracking />
       </body>
     </html>

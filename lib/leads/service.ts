@@ -3,7 +3,7 @@ import { db, hasDatabase, schema } from "@/lib/database";
 import { syncEntity } from "@/lib/sync";
 import { CONSENT_VERSION, type LeadInput } from "@/lib/validation/lead";
 
-const { leads, cities, partners, leadStatusHistory, syncLogs } = schema;
+const { leads, cities, partners, leadStatusHistory, syncLogs, conversations } = schema;
 
 export type CreatedLead = { id: string; leadNumber: string };
 
@@ -43,7 +43,7 @@ export async function createLead(
       partnerId = p.id;
     }
 
-    const source = meta.source ?? (input.utmSource || input.utmMedium === "cpc" ? "ads" : "site");
+    const source = meta.source ?? (input.chatSession ? "ai" : input.utmSource || input.utmMedium === "cpc" ? "ads" : "site");
     const [lead] = await tx.insert(leads).values({
       leadNumber,
       firstName: input.name,
@@ -73,6 +73,9 @@ export async function createLead(
     }).returning({ id: leads.id, leadNumber: leads.leadNumber });
 
     await tx.insert(leadStatusHistory).values({ leadId: lead.id, toStatus: "NEW", note: "created" });
+    if (input.chatSession) {
+      await tx.update(conversations).set({ leadId: lead.id }).where(eq(conversations.sessionId, input.chatSession));
+    }
     await tx.insert(syncLogs).values([
       { entityType: "lead", entityId: lead.id, destination: "sheets" },
       { entityType: "lead", entityId: lead.id, destination: "telegram" },
